@@ -63,9 +63,9 @@ pip install snac
 
 However, for training time augmentation with other neural codecs you need to clone and install the following modified implementations. 
 
-https://github.com/ollipauna/encodec
-https://github.com/ollipauna/speechtokenizer
-https://github.com/ollipauna/moshi
+- https://github.com/ollipauna/encodec
+- https://github.com/ollipauna/speechtokenizer
+- https://github.com/ollipauna/moshi
 
 Or alternatively run
 
