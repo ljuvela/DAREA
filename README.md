@@ -63,9 +63,9 @@ pip install snac
 
 However, for training time augmentation with other neural codecs you need to clone and install the following modified implementations. 
 
-https://github.com/ollipauna/encodec
-https://github.com/ollipauna/speechtokenizer
-https://github.com/ollipauna/moshi
+- https://github.com/ollipauna/encodec
+- https://github.com/ollipauna/speechtokenizer
+- https://github.com/ollipauna/moshi
 
 Or alternatively run
 
@@ -87,6 +87,13 @@ Current ffmpeg version is 7. To install ffmpeg version 6, run the following comm
 mamba install -c pytorch -c conda-forge 'ffmpeg<7'
 ```
 
+### Denoising
+
+```bash
+git submodule update --init --recursive
+cd src/darea/third_party/CleanUNet/
+pip install -e .
+```
 
 ### Torchaudio
 

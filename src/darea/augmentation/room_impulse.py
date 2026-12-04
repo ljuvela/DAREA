@@ -18,8 +18,9 @@ class ConvolutionReverbAugment(torch.nn.Module):
         self.dataset = dataset
         self.dataloader = torch.utils.data.DataLoader(
             dataset, batch_size=1,
-            num_workers=num_workers, drop_last=True, 
+            num_workers=num_workers, drop_last=True, shuffle=True
             )
+        self.rir_iter = self._rir_generator()
 
     def _rir_generator(self):
         while True:
@@ -38,7 +39,7 @@ class ConvolutionReverbAugment(torch.nn.Module):
         batch_size, channels, timesteps = waveform.size()
 
         device = waveform.device
-        rir = next(self._rir_generator())
+        rir = next(self.rir_iter)
 
         # align to maximum peak
         offset = 20
