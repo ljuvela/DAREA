@@ -153,6 +153,7 @@ class AugmentationContainerKeywords(AugmentationContainer):
                     partition=partition,
                     resample=resample,
                     shuffle=shuffle,
+                    split=False
                 )
                 augmentation_modules.append(
                     ConvolutionReverbAugment(dataset, num_workers=num_workers)
