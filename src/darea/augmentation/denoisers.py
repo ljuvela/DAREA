@@ -1,16 +1,20 @@
 from cleanunet.denoise import CleanUNet
 
 from torchaudio.transforms import Resample
+import torchaudio
+
 import os 
 import json
 import torch
 
 
 class DenoisingAugmentation(torch.nn.Module):
-    def __init__(self, sample_rate=16000):
+    def __init__(self, sample_rate=16000, min_snr=5, max_snr=10):
         super(DenoisingAugmentation, self).__init__()
         self.sample_rate = sample_rate
-
+        self.min_snr = min_snr
+        self.max_snr = max_snr
+        
         path = os.environ.get('CLEANUNET_PATH', None)
         config_path = os.path.join(path, 'configs/DNS-large-full.json')
         ckpt_path= os.path.join(path, 'exp/DNS-large-full/checkpoint/pretrained.pkl')
@@ -25,6 +29,7 @@ class DenoisingAugmentation(torch.nn.Module):
         self.model.load_state_dict(checkpoint['model_state_dict'])
 
         self.model.requires_grad_(False)
+        self.model.eval()
 
         self.model_sample_rate = 16_000 
 
@@ -45,16 +50,25 @@ class DenoisingAugmentation(torch.nn.Module):
 
         if self.sample_rate != self.model_sample_rate:
             x = self.resampler_to_model(x)
+
+        batch_size, channels, new_timesteps = x.size()
+
+        noise = torch.rand_like(x)
+        snr = torch.empty(batch_size, channels).uniform_(
+        self.min_snr, self.max_snr).to(x.device)
+        x_noisy = torchaudio.functional.add_noise(
+                    waveform=x, noise=noise, 
+                    snr=snr)
         
-        x = self.model(x)
+        denoised = self.model(x_noisy)
 
         if self.sample_rate != self.model_sample_rate:
-            x = self.resampler_from_model(x)
+            denoised = self.resampler_from_model(denoised)
 
         # cut to the original length
-        x = x[:, :, :timesteps]
+        denoised = denoised[:, :, :timesteps]
 
-        return x
+        return denoised
 
 
 

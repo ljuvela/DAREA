@@ -65,7 +65,7 @@ class MIT_RIR_Dataset(AudioDataset):
         'test': files('darea.filelists.mit_rir').joinpath('test_list.txt'),
     }
 
-    def __init__(self, sampling_rate=16000, segment_size=None, split=True,
+    def __init__(self, sampling_rate=16000, segment_size=None, split=False,
                  shuffle=True, n_cache_reuse=1, resample=False, device=None,
                  partition='train', download=False):
 
